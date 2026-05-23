@@ -122,7 +122,7 @@ function SkeletonCard({ className = "" }: { className?: string }) {
   );
 }
 
-export function PaginaDashboardEstudiante() {
+export default function PaginaDashboardEstudiante() {
   const { usuario } = useAuth();
   const {
     cursos,

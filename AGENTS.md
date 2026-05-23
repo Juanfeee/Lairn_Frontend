@@ -225,3 +225,74 @@ Regla: siempre usar las variantes de la paleta para garantizar consistencia en l
 - Shadcn genera componentes en `src/components/ui/`; se pueden modificar para personalizar diseño, pero siempre usando la paleta de colores.
 - Los componentes Shadcn usan `@base-ui/react` (no Radix). Props como `onPointerDownOutside` o `onEscapeKeyDown` no existen; usar `onOpenChange` en el componente `Dialog` raíz para controlar cierre.
 - El `.env` tiene `VITE_API_URL=http://localhost:8000/api`; el backend debe estar corriendo.
+
+## Mejores prácticas React + Vite (reglas obligatorias)
+
+Referencia completa: `.agents/skills/react-vite-best-practices/AGENTS.md`.
+
+### 1. Build Optimization (CRITICAL)
+
+**`vite.config.ts` debe incluir siempre:**
+- `build.target: 'baseline-widely-available'` — código moderno sin polyfills innecesarios.
+- `build.sourcemap: false` en producción (no exponer código fuente).
+- `build.chunkSizeWarningLimit: 500` — advertir si un chunk supera 500 KB.
+- `build.rollupOptions.output.manualChunks` — separar vendor libs en chunks independientes.
+- `optimizeDeps.include` — pre-bundlea dependencias pesadas para desarrollo más rápido.
+
+**Manual chunks configurados:**
+```ts
+manualChunks(id) {
+  if (id.includes('node_modules')) {
+    if (id.includes('react') && !id.includes('react-router')) return 'vendor'
+    if (id.includes('recharts')) return 'charts'
+    if (id.includes('react-hook-form') || id.includes('@hookform') || id.includes('zod')) return 'forms'
+    if (id.includes('react-router')) return 'router'
+  }
+}
+```
+
+Al agregar una nueva dependencia pesada, actualizar `manualChunks` en `vite.config.ts`.
+
+### 2. Code Splitting (CRITICAL)
+
+**Todas las páginas deben usar `React.lazy()` + `export default`.**
+
+Patrón obligatorio para nuevas páginas:
+```tsx
+// src/pages/feature/pagina-nueva.tsx
+export default function PaginaNueva() { ... }
+```
+
+En `enrutador.tsx`:
+```tsx
+const PaginaNueva = lazy(() => import('@/pages/feature/pagina-nueva'))
+```
+
+**Reglas:**
+- Nunca importar páginas estáticamente en `enrutador.tsx` (rompe code splitting).
+- Siempre envolver rutas en `<Suspense fallback={<CargandoPagina />}>`.
+- Componentes pesados (charts, editores, modals complejos) también deben lazy-loadearse con `lazy()`.
+- No crear un solo chunk gigante — cada ruta debe ser su propio chunk.
+
+### 3. Variables de entorno
+
+- Todas las variables deben empezar con `VITE_` para ser accesibles en el cliente.
+- Declarar tipos en `src/vite-env.d.ts` para autocompletado y type safety.
+- Usar `.env` para desarrollo, `.env.production` para producción.
+- **Nunca** exponer secrets (API keys, passwords) en variables `VITE_` — son visibles en el bundle.
+
+### 4. Assets
+
+- Fuentes: importar desde paquetes `@fontsource-*` (ya configurado con `@fontsource-variable/geist`).
+- SVGs: usar como componentes React con SVGR si se necesitan props dinámicas.
+- Imágenes: colocar en `public/` si son estáticas, importar en JS si necesitan hash.
+- No abusar de `public/` — todo lo que se importa en JS tiene hash automático para cache busting.
+
+### 5. Checklist al agregar una nueva página
+
+1. Crear `pagina-{nombre}.tsx` con `export default function PaginaNombre()`.
+2. Agregar `const PaginaNombre = lazy(() => import('@/pages/...'))` en `enrutador.tsx`.
+3. Agregar `<Route>` dentro del `<Suspense>` existente en `RutasPrivadas`.
+4. Si la página tiene componentes pesados, lazy-loadearlos también.
+5. Verificar que `npm run build` genera un chunk separado para la nueva página.
+6. Si la página usa una nueva librería pesada, agregarla a `manualChunks`.

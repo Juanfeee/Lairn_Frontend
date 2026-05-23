@@ -42,7 +42,7 @@ function calcularStats(resumen: ResumenCursoDocente) {
   return { totalExamenes, tasaAprobados }
 }
 
-export function PaginaCursosDocente() {
+export default function PaginaCursosDocente() {
   const [cursos, setCursos] = useState<Curso[]>([])
   const [resumenes, setResumenes] = useState<Map<number, ResumenCursoDocente>>(
     new Map()

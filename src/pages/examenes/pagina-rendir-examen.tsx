@@ -41,7 +41,7 @@ const dificultadConfig: Record<number, { label: string; clase: string; icono: ty
 // Estados visuales de la página (sin feedback ni resultado — esos van en modales).
 type EstadoPagina = 'iniciando' | 'pregunta' | 'error'
 
-export function PaginaRendirExamen() {
+export default function PaginaRendirExamen() {
   const { cursoId, examenId } = useParams<{ cursoId: string; examenId: string }>()
 
   // Estado de la sesión y pregunta actual.

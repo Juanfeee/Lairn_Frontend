@@ -54,7 +54,7 @@ const features = [
 
 type Modo = "login" | "registro";
 
-export function PaginaLogin() {
+export default function PaginaLogin() {
   const { iniciarSesion, registrar } = useAuth();
   const navigate = useNavigate();
 

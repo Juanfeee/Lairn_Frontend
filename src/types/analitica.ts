@@ -134,5 +134,6 @@ export interface ResumenCursoDocente {
   codigo: string
   total_inscritos: number
   nota_promedio_curso: number
+  tasa_aprobacion?: string
   estudiantes: EstudianteResumen[]
 }

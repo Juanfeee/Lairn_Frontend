@@ -11,30 +11,50 @@
 //
 // Los componentes *PorRol resuelven qué página renderizar según el rol del usuario,
 // ya que React Router no permite múltiples rutas en el mismo path.
+//
+// Code splitting: todas las páginas se cargan con React.lazy() para que
+// el navegador descargue solo el JS necesario para la ruta actual.
 
-import { BrowserRouter, Routes, Route } from 'react-router-dom'
+import { lazy, Suspense } from 'react'
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { ProveedorAuth } from '@/context/contexto-auth'
 import { Layout } from '@/app/layout'
 import { RutaProtegida } from '@/utilities/rutas-protegidas'
-import { PaginaLogin } from '@/pages/auth/pagina-login'
-import { PaginaDashboardAdmin } from '@/pages/dashboard/pagina-dashboard-admin'
-import { PaginaDashboardDocente } from '@/pages/dashboard/pagina-dashboard-docente'
-import { PaginaDashboardEstudiante } from '@/pages/dashboard/pagina-dashboard-estudiante'
-import { PaginaUsuarios } from '@/pages/usuarios/pagina-usuarios'
-import { PaginaExamenesCursoEstudiante } from '@/pages/examenes/pagina-examenes-curso-estudiante'
-import { PaginaAnaliticaAdmin } from '@/pages/analitica/pagina-analitica-admin'
-import { PaginaAnaliticaDocente } from '@/pages/analitica/pagina-analitica-docente'
-import { PaginaAnaliticaEstudiante } from '@/pages/analitica/pagina-analitica-estudiante'
-import { VistaAvanceCurso } from '@/pages/analitica/componentes/vista-avance-curso'
-import { PaginaCursosDocente } from '@/pages/cursos/pagina-cursos-docente'
-import { PaginaExamenesCursoDocente } from '@/pages/examenes/pagina-examenes-curso-docente'
-import { PaginaRendirExamen } from '@/pages/examenes/pagina-rendir-examen'
-import { PaginaCursosEstudiante } from '@/pages/cursos/pagina-cursos-estudiante'
-
 import { ROLES } from '@/types/usuario'
 import { useAuth } from '@/context/contexto-auth/use-auth'
-import { Navigate } from 'react-router-dom'
 import { Toaster } from '@/components/ui/sonner'
+import { BrainCircuit } from 'lucide-react'
+
+// Lazy loading de todas las páginas.
+// Cada import() genera un chunk separado que se descarga solo cuando se visita la ruta.
+const PaginaLogin = lazy(() => import('@/pages/auth/pagina-login'))
+const PaginaDashboardAdmin = lazy(() => import('@/pages/dashboard/pagina-dashboard-admin'))
+const PaginaDashboardDocente = lazy(() => import('@/pages/dashboard/pagina-dashboard-docente'))
+const PaginaDashboardEstudiante = lazy(() => import('@/pages/dashboard/pagina-dashboard-estudiante'))
+const PaginaUsuarios = lazy(() => import('@/pages/usuarios/pagina-usuarios'))
+const PaginaExamenesCursoEstudiante = lazy(() => import('@/pages/examenes/pagina-examenes-curso-estudiante'))
+const PaginaCursosDocente = lazy(() => import('@/pages/cursos/pagina-cursos-docente'))
+const PaginaExamenesCursoDocente = lazy(() => import('@/pages/examenes/pagina-examenes-curso-docente'))
+const PaginaRendirExamen = lazy(() => import('@/pages/examenes/pagina-rendir-examen'))
+const PaginaCursosEstudiante = lazy(() => import('@/pages/cursos/pagina-cursos-estudiante'))
+
+// Fallback de carga mostrado mientras se descarga el chunk de una página.
+function CargandoPagina() {
+  return (
+    <div className="flex min-h-[60vh] items-center justify-center">
+      <div className="flex flex-col items-center gap-4">
+        <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 border border-primary/20 animate-pulse">
+          <BrainCircuit className="h-6 w-6 text-primary" />
+        </div>
+        <div className="flex gap-1">
+          <span className="h-2 w-2 rounded-full bg-primary animate-bounce [animation-delay:-0.3s]" />
+          <span className="h-2 w-2 rounded-full bg-primary animate-bounce [animation-delay:-0.15s]" />
+          <span className="h-2 w-2 rounded-full bg-primary animate-bounce" />
+        </div>
+      </div>
+    </div>
+  )
+}
 
 // Selector por rol para el Dashboard: cada rol ve su propia vista.
 function PaginaDashboardPorRol() {
@@ -55,16 +75,6 @@ function PaginaExamenesCursoPorRol() {
   return <Navigate to="/" replace />
 }
 
-// Selector por rol para Analítica: Admin ve métricas globales, Docente las de sus cursos, Estudiante su rendimiento.
-function PaginaAnaliticaPorRol() {
-  const { rol } = useAuth()
-
-  if (rol === ROLES.ADMIN) return <PaginaAnaliticaAdmin />
-  if (rol === ROLES.DOCENTE) return <PaginaAnaliticaDocente />
-  if (rol === ROLES.ESTUDIANTE) return <PaginaAnaliticaEstudiante />
-  return <Navigate to="/" replace />
-}
-
 // Selector por rol para Mis Cursos: Docente gestiona, Estudiante ve los suyos.
 function PaginaCursosPorRol() {
   const { rol } = useAuth()
@@ -79,64 +89,50 @@ function PaginaCursosPorRol() {
 function RutasPrivadas() {
   return (
     <Layout>
-      <Routes>
-        <Route
-          path="/"
-          element={
-            <RutaProtegida>
-              <PaginaDashboardPorRol />
-            </RutaProtegida>
-          }
-        />
-        <Route
-          path="/usuarios"
-          element={
-            <RutaProtegida rolesPermitidos={[ROLES.ADMIN]}>
-              <PaginaUsuarios />
-            </RutaProtegida>
-          }
-        />
-        <Route
-          path="/analitica"
-          element={
-            <RutaProtegida rolesPermitidos={[ROLES.ADMIN, ROLES.DOCENTE, ROLES.ESTUDIANTE]}>
-              <PaginaAnaliticaPorRol />
-            </RutaProtegida>
-          }
-        />
-        <Route
-          path="/analitica/curso/:cursoId"
-          element={
-            <RutaProtegida rolesPermitidos={[ROLES.ESTUDIANTE]}>
-              <VistaAvanceCurso />
-            </RutaProtegida>
-          }
-        />
-        <Route
-          path="/mis-cursos"
-          element={
-            <RutaProtegida rolesPermitidos={[ROLES.DOCENTE, ROLES.ESTUDIANTE]}>
-              <PaginaCursosPorRol />
-            </RutaProtegida>
-          }
-        />
-        <Route
-          path="/mis-cursos/:cursoId/examenes/:examenId/rendir"
-          element={
-            <RutaProtegida rolesPermitidos={[ROLES.ESTUDIANTE]}>
-              <PaginaRendirExamen />
-            </RutaProtegida>
-          }
-        />
-        <Route
-          path="/mis-cursos/:id/examenes"
-          element={
-            <RutaProtegida rolesPermitidos={[ROLES.DOCENTE, ROLES.ESTUDIANTE]}>
-              <PaginaExamenesCursoPorRol />
-            </RutaProtegida>
-          }
-        />
-      </Routes>
+      <Suspense fallback={<CargandoPagina />}>
+        <Routes>
+          <Route
+            path="/"
+            element={
+              <RutaProtegida>
+                <PaginaDashboardPorRol />
+              </RutaProtegida>
+            }
+          />
+          <Route
+            path="/usuarios"
+            element={
+              <RutaProtegida rolesPermitidos={[ROLES.ADMIN]}>
+                <PaginaUsuarios />
+              </RutaProtegida>
+            }
+          />
+          <Route
+            path="/mis-cursos"
+            element={
+              <RutaProtegida rolesPermitidos={[ROLES.DOCENTE, ROLES.ESTUDIANTE]}>
+                <PaginaCursosPorRol />
+              </RutaProtegida>
+            }
+          />
+          <Route
+            path="/mis-cursos/:cursoId/examenes/:examenId/rendir"
+            element={
+              <RutaProtegida rolesPermitidos={[ROLES.ESTUDIANTE]}>
+                <PaginaRendirExamen />
+              </RutaProtegida>
+            }
+          />
+          <Route
+            path="/mis-cursos/:id/examenes"
+            element={
+              <RutaProtegida rolesPermitidos={[ROLES.DOCENTE, ROLES.ESTUDIANTE]}>
+                <PaginaExamenesCursoPorRol />
+              </RutaProtegida>
+            }
+          />
+        </Routes>
+      </Suspense>
     </Layout>
   )
 }
@@ -148,10 +144,12 @@ export function Enrutador() {
   return (
     <BrowserRouter>
       <ProveedorAuth>
-        <Routes>
-          <Route path="/iniciar-sesion" element={<PaginaLogin />} />
-          <Route path="/*" element={<RutasPrivadas />} />
-        </Routes>
+        <Suspense fallback={<CargandoPagina />}>
+          <Routes>
+            <Route path="/iniciar-sesion" element={<PaginaLogin />} />
+            <Route path="/*" element={<RutasPrivadas />} />
+          </Routes>
+        </Suspense>
         <Toaster richColors position="top-right" />
       </ProveedorAuth>
     </BrowserRouter>

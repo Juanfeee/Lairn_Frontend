@@ -21,7 +21,7 @@ interface Curso {
   descripcion: string
 }
 
-export function PaginaCursosEstudiante() {
+export default function PaginaCursosEstudiante() {
   // Estado de cursos.
   const [cursos, setCursos] = useState<Curso[]>([])
   const [cargando, setCargando] = useState(true)

@@ -31,7 +31,6 @@ const rutasPorRol: Record<string, { label: string; ruta: string }[]> = {
   Estudiante: [
     { label: 'Início', ruta: '/' },
     { label: 'Mis Cursos', ruta: '/mis-cursos' },
-    { label: 'Análisis', ruta: '/analitica' },
   ],
 }
 

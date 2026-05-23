@@ -93,7 +93,39 @@ Cuando un feature tiene vistas distintas por rol:
 2. Crear componente selector `Pagina{Feature}PorRol` en el enrutador.
 3. Agregar `<Route>` con `rolesPermitidos` y el selector.
 
-## 13. Prohibido
+## 13. Code Splitting (CRITICAL)
+
+- **Todas las páginas** deben usar `export default function PaginaX()`.
+- En `enrutador.tsx`, importar páginas con `lazy(() => import('@/pages/...'))`.
+- Nunca importar páginas estáticamente en el enrutador — rompe code splitting.
+- Siempre envolver rutas en `<Suspense fallback={<CargandoPagina />}>`.
+- Componentes pesados (charts, editores, modals complejos) también deben lazy-loadearse.
+
+## 14. Build Optimization (CRITICAL)
+
+- `vite.config.ts` debe mantener `manualChunks` actualizado al agregar dependencias pesadas.
+- Chunks configurados: `vendor` (react), `charts` (recharts), `forms` (hook-form, zod), `router` (react-router).
+- Al agregar una librería nueva pesada, agregarla al `manualChunks` correspondiente en `vite.config.ts`.
+- `build.target: 'baseline-widely-available'` — no cambiar.
+- `build.sourcemap: false` en producción — no activar.
+
+## 15. Variables de entorno
+
+- Todas las variables deben empezar con `VITE_` para ser accesibles en el cliente.
+- Declarar tipos en `src/vite-env.d.ts` para autocompletado y type safety.
+- `.env` para desarrollo, `.env.production` para producción.
+- **Nunca** exponer secrets (API keys, passwords) en variables `VITE_`.
+
+## 16. Checklist al agregar una nueva página
+
+1. Crear `pagina-{nombre}.tsx` con `export default function PaginaNombre()`.
+2. Agregar `const PaginaNombre = lazy(() => import('@/pages/...'))` en `enrutador.tsx`.
+3. Agregar `<Route>` dentro del `<Suspense>` existente en `RutasPrivadas`.
+4. Si la página tiene componentes pesados, lazy-loadearlos también.
+5. Verificar que `npm run build` genera un chunk separado para la nueva página.
+6. Si la página usa una nueva librería pesada, agregarla a `manualChunks`.
+
+## 17. Prohibido
 
 - No instalar dependencias nuevas sin consultar.
 - No modificar archivos en `src/components/ui/` directamente.
@@ -103,3 +135,6 @@ Cuando un feature tiene vistas distintas por rol:
 - No usar estilos inline — usar Tailwind.
 - No ignorar errores silenciosamente sin log o manejo.
 - No usar `useEffect` innecesario — evaluar si se puede derivar el estado.
+- No importar páginas estáticamente en `enrutador.tsx` — usar siempre `lazy()`.
+- No crear variables de entorno sin prefijo `VITE_`.
+- No declarar variables de entorno sin tipar en `src/vite-env.d.ts`.

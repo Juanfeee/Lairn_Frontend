@@ -7,16 +7,12 @@
 // Cada tab es un componente separado en ./componentes/ para mejor legibilidad.
 // Los datos se cargan aquí y se pasan como props a cada tab.
 //
-// Obtiene datos en paralelo de:
-//   - /examenes/mis-cursos/{curso_id}/examenes/
-//   - /analitica/mi-avance/curso/{curso_id}/
-//   - /analitica/mi-conocimiento/curso/{curso_id}/
+
 
 import { useEffect, useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { useExamenesCurso } from '@/hooks/use-examenes-curso'
 import api from '@/services/api'
-import { Card, CardContent } from '@/components/ui/card'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
 import { EncabezadoGradiente } from '@/components/encabezado-gradiente'
 import { TabExamenesEstudiante } from './componentes/tab-examenes-estudiante'
@@ -25,33 +21,12 @@ import { TabIntentoEstudiante } from './componentes/tab-intento-estudiante'
 import {
   FileText,
   Loader2,
-  ClipboardCheck,
-  TrendingUp,
-  Award,
-  Calendar,
   BarChart3,
   Hash,
 } from 'lucide-react'
 import type { MiConocimiento } from '@/types/analitica'
 
-// Formatea una fecha ISO a formato legible.
-function formatearFecha(fecha: string | null): string {
-  if (!fecha) return '—'
-  return new Date(fecha).toLocaleDateString('es-ES', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  })
-}
-
-// Devuelve el color de la nota según su valor.
-function colorNota(nota: number): string {
-  if (nota >= 4.0) return 'text-emerald-600 dark:text-emerald-400'
-  if (nota >= 3.0) return 'text-amber-600 dark:text-amber-400'
-  return 'text-red-600 dark:text-red-400'
-}
-
-export function PaginaExamenesCursoEstudiante() {
+export default function PaginaExamenesCursoEstudiante() {
   const { id } = useParams<{ id: string }>()
   const { examenes, avance, estadoPorExamen, stats, cursoNombre, cargando, error } =
     useExamenesCurso(id)
@@ -141,86 +116,10 @@ export function PaginaExamenesCursoEstudiante() {
         volverTexto="Volver a mis cursos"
         badgeTexto={
           stats.totalExamenes > 0
-            ? `${stats.examenesRendidos}/${stats.totalExamenes} exámenes rendidos`
+            ? `${stats.examenesRendidos} examenes rendidos`
             : undefined
         }
       />
-
-      {/* Stats del curso */}
-      {stats.totalExamenes > 0 && (
-        <div className="grid gap-4 grid-cols-2 lg:grid-cols-4">
-          {/* Exámenes rendidos */}
-          <Card>
-            <CardContent className="p-4 flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
-                <ClipboardCheck className="h-5 w-5 text-primary" />
-              </div>
-              <div>
-                <p className="text-xs text-muted-foreground">Rendidos</p>
-                <p className="text-lg font-bold">
-                  {stats.examenesRendidos}
-                  <span className="text-sm font-normal text-muted-foreground">
-                    /{stats.totalExamenes}
-                  </span>
-                </p>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Promedio */}
-          <Card>
-            <CardContent className="p-4 flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
-                <TrendingUp className="h-5 w-5 text-primary" />
-              </div>
-              <div>
-                <p className="text-xs text-muted-foreground">Promedio</p>
-                <p
-                  className={`text-lg font-bold ${colorNota(stats.notaPromedio)}`}
-                >
-                  {stats.examenesRendidos > 0
-                    ? stats.notaPromedio.toFixed(2)
-                    : '—'}
-                </p>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Mejor nota */}
-          <Card>
-            <CardContent className="p-4 flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
-                <Award className="h-5 w-5 text-primary" />
-              </div>
-              <div>
-                <p className="text-xs text-muted-foreground">Mejor nota</p>
-                <p
-                  className={`text-lg font-bold ${colorNota(stats.mejorNota)}`}
-                >
-                  {stats.examenesRendidos > 0
-                    ? stats.mejorNota.toFixed(2)
-                    : '—'}
-                </p>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Último examen */}
-          <Card>
-            <CardContent className="p-4 flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
-                <Calendar className="h-5 w-5 text-primary" />
-              </div>
-              <div>
-                <p className="text-xs text-muted-foreground">Último examen</p>
-                <p className="text-sm font-bold">
-                  {formatearFecha(stats.ultimoExamenEn)}
-                </p>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-      )}
 
       {/* Tabs de navegación */}
       <Tabs defaultValue="examenes">
@@ -255,7 +154,7 @@ export function PaginaExamenesCursoEstudiante() {
               <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
             </div>
           ) : conocimiento ? (
-            <TabResumenEstudiante conocimiento={conocimiento} />
+            <TabResumenEstudiante conocimiento={conocimiento} stats={stats} />
           ) : (
             <div className="flex flex-col items-center justify-center rounded-xl border border-dashed p-12 text-center">
               <BarChart3 className="h-10 w-10 text-muted-foreground/50" />
