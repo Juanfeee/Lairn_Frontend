@@ -21,6 +21,8 @@ export interface EncabezadoGradienteProps {
   volverA?: string
   volverTexto?: string
   badgeTexto?: string
+  // Slot opcional para acciones contextuales (ej: menú de 3 puntos).
+  acciones?: React.ReactNode
   children?: React.ReactNode
 }
 
@@ -30,6 +32,7 @@ export function EncabezadoGradiente({
   volverA,
   volverTexto = 'Volver',
   badgeTexto,
+  acciones,
   children,
 }: EncabezadoGradienteProps) {
   return (
@@ -53,6 +56,11 @@ export function EncabezadoGradiente({
           <ArrowLeft className="h-4 w-4" />
           {volverTexto}
         </Link>
+      )}
+
+      {/* Acciones opcionales (esquina superior derecha) */}
+      {acciones && (
+        <div className="absolute right-4 top-4 z-10">{acciones}</div>
       )}
 
       {/* Título y subtítulo */}

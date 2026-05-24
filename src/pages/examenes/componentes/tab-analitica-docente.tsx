@@ -26,8 +26,6 @@ import {
   Loader2,
   Users,
   Mail,
-  BookOpen,
-  Hash,
   TrendingUp,
   BarChart3,
   Target,

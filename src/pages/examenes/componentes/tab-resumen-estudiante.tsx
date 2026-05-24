@@ -117,13 +117,8 @@ export function TabResumenEstudiante({
     [conceptos],
   );
 
-  // Concepto más débil y más fuerte.
-  const conceptoDebil = conceptos.find(
-    (c) => c.concepto === resumen_global.concepto_mas_debil,
-  );
-  const conceptoFuerte = conceptos.find(
-    (c) => c.concepto === resumen_global.concepto_mas_fuerte,
-  );
+  // Nota: el backend entrega los nombres del concepto más débil/fuerte,
+  // pero en esta vista no se usan directamente (se derivan top/bottom 5).
 
   return (
     <div className="space-y-6">

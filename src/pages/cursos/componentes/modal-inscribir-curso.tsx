@@ -30,8 +30,10 @@ const esquemaInscribirse = z.object({
 type DatosInscribirse = z.infer<typeof esquemaInscribirse>
 
 // Modelo de respuesta del backend al inscribirse.
+// El backend puede responder con `detalle` o `detail` segun la configuracion.
 interface RespuestaInscripcion {
-  detalle: string
+  detalle?: string
+  detail?: string
 }
 
 interface ModalInscribirCursoProps {
@@ -67,7 +69,8 @@ export function ModalInscribirCurso({
         '/examenes/inscribirse/',
         { codigo: datos.codigo }
       )
-      toast.success(data.detalle)
+      const mensaje = data?.detalle ?? data?.detail ?? 'Inscripcion exitosa'
+      toast.success(mensaje)
       onInscripcionExitosa()
       reset()
       onCerrar()

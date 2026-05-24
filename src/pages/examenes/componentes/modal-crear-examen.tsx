@@ -5,7 +5,7 @@
 // Envía POST a /examenes/examenes/ y notifica al componente padre tras crear.
 
 import { useState } from 'react'
-import { useForm, Controller } from 'react-hook-form'
+import { useForm, Controller, useWatch } from 'react-hook-form'
 import { z } from 'zod'
 import { zodResolver } from '@hookform/resolvers/zod'
 import api from '@/services/api'
@@ -110,7 +110,6 @@ export function ModalCrearExamen({
     handleSubmit,
     reset,
     control,
-    watch,
     formState: { errors },
   } = useForm<DatosCrearExamen>({
     resolver: zodResolver(esquemaCrearExamen),
@@ -128,8 +127,8 @@ export function ModalCrearExamen({
     },
   })
 
-  // Observa el modo seleccionado para mostrar/ocultar max_preguntas.
-  const modoSeleccionado = watch('modo')
+  // Observa el modo seleccionado sin usar `watch()` (evita warnings del React Compiler).
+  const modoSeleccionado = useWatch({ control, name: 'modo' })
 
   // Envía el formulario al backend.
   const onSubmit = async (datos: DatosCrearExamen) => {
